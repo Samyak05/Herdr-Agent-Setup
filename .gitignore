@@ -1,0 +1,12 @@
+# Runtime state, credentials, and machine-local settings do not belong in this repo.
+.env
+.env.*
+!.env.example
+*.bak
+*.bak-*
+*.lock
+*.log
+.cache/
+
+# Keep the local screenshot out until its contents have been reviewed.
+/Side_pane.png
