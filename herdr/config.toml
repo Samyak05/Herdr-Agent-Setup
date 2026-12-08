@@ -12,3 +12,6 @@ status_indicators = "dots"
 [theme]
 name = "dracula"
 auto_switch = false
+
+[keys]
+last_pane = "ctrl+tab"
