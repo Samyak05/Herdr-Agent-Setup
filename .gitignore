@@ -8,5 +8,3 @@
 *.log
 .cache/
 
-# Keep the local screenshot out until its contents have been reviewed.
-/Side_pane.png

@@ -4,6 +4,11 @@ Re-create my Herdr TUI setup and its right-hand usage pane on a Linux computer.
 The Copilot and Claude Code installers are separate, so install only the agent
 you use.
 
+![The usage side pane](Side_pane.png)
+
+*The usage pane with Claude Code. In narrower panes, as here, the effort level
+wraps below the model name.*
+
 ## What this repo configures
 
 - `herdr/config.toml` preserves my Herdr preferences: Dracula theme, Herdr
