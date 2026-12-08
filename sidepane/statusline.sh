@@ -36,7 +36,7 @@ fi
 width=$(herdr pane layout --pane "$HERDR_PANE_ID" 2>/dev/null \
   | jq -r --arg p "$HERDR_PANE_ID" '.result.layout.panes[] | select(.pane_id==$p) | .rect.width')
 [ -n "$width" ] && [ "$width" -ge 70 ] || exit 0
-ratio=$(awk -v width="$width" 'BEGIN {printf "%.3f", 1-26/width}')
+ratio=$(awk -v width="$width" 'BEGIN {printf "%.3f", 1-29/width}')
 side=$(herdr pane split "$HERDR_PANE_ID" --direction right --ratio "$ratio" --no-focus 2>/dev/null \
   | jq -r '.result.pane.pane_id // empty')
 [ -n "$side" ] || exit 0

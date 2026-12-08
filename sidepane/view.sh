@@ -34,8 +34,12 @@ draw() {
   local f="$DIR/$id.json"
   if [ ! -s "$f" ]; then printf '%s waiting for %s…%s\n' "$DIM" "$agent" "$R"; return; fi
   # \x1f separator, not tab: bash merges repeated tabs, so an empty field shifts every later value
-  IFS=$'\x1f' read -r ctxp used size model metric dur add del < <(jq -r --arg agent "$agent" '
+  IFS=$'\x1f' read -r ctxp used size model metric dur add del r5 r5at r7 r7at cache effort < <(jq -r --arg agent "$agent" '
     def num: (tonumber? // 0) | floor;
+    def epoch: if type == "number" then floor
+      elif type == "string" then (tonumber? // (sub("\\.[0-9]+"; "") | sub("\\+00:00$"; "Z") | fromdateiso8601?) // "")
+      else "" end;
+    def pct: if . == null then "" else (tonumber? // 0 | floor) end;
     (.context_window // {}) as $c |
     if $agent == "copilot" then
       [ (($c.current_context_used_percentage // $c.used_percentage // 0) | num),
@@ -45,7 +49,7 @@ draw() {
         (.cost.total_premium_requests // 0),
         (.cost.total_duration_ms // 0 | num),
         (.cost.total_lines_added // 0 | num),
-        (.cost.total_lines_removed // 0 | num) ]
+        (.cost.total_lines_removed // 0 | num), "", "", "", "", "", "" ]
     else
       [ (($c.used_percentage // 0) | num),
         (($c.total_input_tokens //
@@ -57,7 +61,15 @@ draw() {
         (.cost.total_cost_usd // 0),
         (.cost.total_duration_ms // 0 | num),
         (.cost.total_lines_added // 0 | num),
-        (.cost.total_lines_removed // 0 | num) ]
+        (.cost.total_lines_removed // 0 | num),
+        (.rate_limits.five_hour.used_percentage | pct),
+        (.rate_limits.five_hour.resets_at // null | epoch),
+        (.rate_limits.seven_day.used_percentage | pct),
+        (.rate_limits.seven_day.resets_at // null | epoch),
+        (($c.current_usage // {}) as $u
+          | (($u.input_tokens // 0) + ($u.cache_creation_input_tokens // 0) + ($u.cache_read_input_tokens // 0)) as $t
+          | if $t > 0 then (($u.cache_read_input_tokens // 0) * 100 / $t | floor) else "" end),
+        (.effort.level // "") ]
     end | map(tostring) | join("\u001f")' "$f")
 
   hdr CONTEXT "$CYN"
@@ -67,8 +79,20 @@ draw() {
     kv free "$(tok $((size>used ? size-used : 0)))"
   fi
   echo
+  if [ -n "$r5$r7" ]; then
+    hdr USAGE "$YEL"
+    pctrow 5h "$r5"
+    [ -n "$r5at" ] && printf ' %s↻ %s  in %s%s\n' "$GRY" "$(date -d "@$r5at" +%H:%M)" "$(left "$r5at")" "$R"
+    pctrow 7d "$r7"
+    [ -n "$r7at" ] && printf ' %s↻ %s  in %s%s\n' "$GRY" "$(date -d "@$r7at" '+%a %H:%M')" "$(left "$r7at")" "$R"
+    echo
+  fi
   hdr SESSION "$ORG"
-  kv model "$B$model$R"
+  # effort goes beside the model, or on the next line if the pane is too narrow
+  if [ -z "$effort" ]; then kv model "$B$model$R"
+  elif (( 10 + ${#model} + ${#effort} <= $(tput cols) )); then kv model "$B$model$R $DIM$effort$R"
+  else kv model "$B$model$R"; kv "" "$DIM$effort$R"
+  fi
   if [ "$agent" = copilot ]; then
     kv premium "$GRN$metric$R req"
   else
@@ -77,6 +101,7 @@ draw() {
   fi
   kv time "$(left $(( $(date +%s) + dur/1000 )))"
   kv lines "$GRN+$add$R $RED-$del$R"
+  [ -n "$cache" ] && kv cache "$(pcol $((100-cache)))$cache%$R hit"
 }
 
 cleanup() { rm -f "$DIR/$id.hb" "$DIR/$id.side"; tput cnorm; }
