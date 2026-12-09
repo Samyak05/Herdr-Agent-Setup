@@ -1,6 +1,6 @@
 # Herdr + Copilot / Claude Code
 
-Re-create my Herdr TUI setup and its right-hand usage pane on a Linux computer.
+Re-create my Herdr agent setup and its right-hand usage pane on a Linux computer.
 The Copilot and Claude Code installers are separate, so install only the agent
 you use.
 
@@ -11,8 +11,6 @@ wraps below the model name.*
 
 ## What this repo configures
 
-- `herdr/config.toml` preserves my Herdr preferences: Dracula theme, Herdr
-  toasts, sounds off, and dot status indicators.
 - `install-copilot.sh` installs Herdr's Copilot integration and configures the
   Copilot status-line hook that drives the right-hand pane.
 - `install-claude.sh` installs Herdr's Claude Code integration and configures
@@ -24,6 +22,11 @@ The scripts preserve other JSON settings and create a timestamped backup before
 updating `settings.json`. They replace the existing `statusLine` setting for
 the selected agent; inspect or back up any custom status line first. They do
 not install or authenticate Herdr, Copilot CLI, or Claude Code.
+
+Herdr's own preferences (Dracula theme, Herdr toasts, sounds off, dot status
+indicators and key bindings) are not in this repo. They live in my
+[dotfiles](https://github.com/Samyak05/dotfiles), in the `utilities` component,
+so there is only one copy to keep up to date.
 
 ## What the side pane shows
 
@@ -46,15 +49,8 @@ not install or authenticate Herdr, Copilot CLI, or Claude Code.
    Install Copilot CLI and/or Claude Code using their current official
    instructions; this repo does not install or authenticate those tools.
 2. Clone this repo.
-3. Optionally install the Herdr preferences:
-
-   ```bash
-   ./install-herdr-config.sh
-   ```
-
-   By default this installs only when there is no existing config. If you have
-   reviewed the existing config and want to replace it, run
-   `./install-herdr-config.sh --replace`; it saves a backup first.
+3. Optionally apply my [dotfiles](https://github.com/Samyak05/dotfiles) with
+   the `utilities` component ticked: they hold the Herdr preferences.
 4. Install the agent integration and usage pane:
 
    ```bash
@@ -70,8 +66,7 @@ not install or authenticate Herdr, Copilot CLI, or Claude Code.
 To update an existing install, pull this repo and run the agent installer
 again. Close any open usage pane to have it reopen at the current width.
 
-The installers honor `COPILOT_HOME` and `CLAUDE_CONFIG_DIR` when set. Herdr's
-config path can be overridden with `HERDR_CONFIG_PATH`.
+The installers honor `COPILOT_HOME` and `CLAUDE_CONFIG_DIR` when set.
 
 ## Requirements
 
