@@ -9,8 +9,11 @@ input=$(cat)
 DIR="$HOME/.cache/herdr-sidepane"
 mkdir -p "$DIR"
 id="${agent}_${HERDR_PANE_ID//:/_}"
-printf '%s' "$input" > "$DIR/$id.tmp"
-mv "$DIR/$id.tmp" "$DIR/$id.json"
+# Empty input = re-split requested by the viewer's toggle; keep the last data.
+if [ -n "$input" ]; then
+  printf '%s' "$input" > "$DIR/$id.tmp"
+  mv "$DIR/$id.tmp" "$DIR/$id.json"
+fi
 
 # The viewer refreshes this heartbeat once a second.
 hb="$DIR/$id.hb"
@@ -36,7 +39,11 @@ fi
 width=$(herdr pane layout --pane "$HERDR_PANE_ID" 2>/dev/null \
   | jq -r --arg p "$HERDR_PANE_ID" '.result.layout.panes[] | select(.pane_id==$p) | .rect.width')
 [ -n "$width" ] && [ "$width" -ge 70 ] || exit 0
-ratio=$(awk -v width="$width" 'BEGIN {printf "%.3f", 1-29/width}')
+# Hidden by default: only toggle.sh (Ctrl+B U) opens it, by calling us with empty input.
+# A normal status update (after compaction, restart...) never opens it.
+if [ -n "$input" ]; then rm -f "$DIR/$id.open"; fi
+[ -f "$DIR/$id.open" ] || exit 0
+ratio=$(awk -v width="$width" 'BEGIN {printf "%.3f", 1-26/width}')
 side=$(herdr pane split "$HERDR_PANE_ID" --direction right --ratio "$ratio" --no-focus 2>/dev/null \
   | jq -r '.result.pane.pane_id // empty')
 [ -n "$side" ] || exit 0

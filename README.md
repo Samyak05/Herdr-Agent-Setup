@@ -15,7 +15,8 @@ wraps below the model name.*
   Copilot status-line hook that drives the right-hand pane.
 - `install-claude.sh` installs Herdr's Claude Code integration and configures
   Claude Code's documented status-line command to drive the same pane.
-- `sidepane/` contains the shared status collector and pane renderer.
+- `sidepane/` contains the shared status collector, the pane renderer and
+  `toggle.sh`, which shows or hides the pane.
 
 Herdr's integration installer adds its own session hook to the agent settings.
 The scripts preserve other JSON settings and create a timestamped backup before
@@ -59,12 +60,30 @@ so there is only one copy to keep up to date.
    ./install-claude.sh
    ```
 
-5. Restart Herdr and launch the selected CLI inside it. The side pane opens
-   after the agent sends status data and the terminal is at least 70 columns
-   wide. The pane is about 29 columns wide.
+5. Restart Herdr and launch the selected CLI inside it.
+
+## Showing and hiding the pane
+
+The pane is hidden by default, including after a restart or a compaction.
+Press `Ctrl+B`, then `U` to show it beside the focused agent pane, and again
+to hide it. Clicking the open pane also hides it. It opens only once the agent
+has sent status data and the agent pane is at least 70 columns wide, and it is
+about 26 columns wide.
+
+The `Ctrl+B`, `U` binding lives in my dotfiles' Herdr config and runs
+`~/.claude/herdr-sidepane/toggle.sh`. On a machine with only Copilot, point it
+at `~/.copilot/herdr-sidepane/toggle.sh` instead. Without the dotfiles, add
+this to `~/.config/herdr/config.toml` (use the full path):
+
+```toml
+[[keys.command]]
+key = "prefix+u"
+type = "shell"
+command = "bash /home/<you>/.claude/herdr-sidepane/toggle.sh"
+```
 
 To update an existing install, pull this repo and run the agent installer
-again. Close any open usage pane to have it reopen at the current width.
+again, then close any open usage pane so it restarts with the new scripts.
 
 The installers honor `COPILOT_HOME` and `CLAUDE_CONFIG_DIR` when set.
 

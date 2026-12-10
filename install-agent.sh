@@ -75,8 +75,8 @@ fi
 
 dest="$config_dir/herdr-sidepane"
 mkdir -p "$dest"
-cp "$here/sidepane/statusline.sh" "$here/sidepane/view.sh" "$dest/"
-chmod u+x "$dest/statusline.sh" "$dest/view.sh"
+cp "$here/sidepane/statusline.sh" "$here/sidepane/view.sh" "$here/sidepane/toggle.sh" "$dest/"
+chmod u+x "$dest/statusline.sh" "$dest/view.sh" "$dest/toggle.sh"
 
 # Herdr owns the agent hook; its installer preserves other settings and hooks.
 herdr integration install "$agent"

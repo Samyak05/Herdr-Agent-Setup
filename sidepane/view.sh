@@ -104,8 +104,18 @@ draw() {
   [ -n "$cache" ] && kv cache "$(pcol $((100-cache)))$cache%$R hit"
 }
 
-cleanup() { rm -f "$DIR/$id.hb" "$DIR/$id.side"; tput cnorm; }
+cleanup() { rm -f "$DIR/$id.hb" "$DIR/$id.side"; printf '\e[?1000l\e[?1006l'; tput cnorm; }
+# Click anywhere in the pane: flip collapsed/expanded, then let statusline.sh
+# close this pane and split a new one at the other width.
+toggle() {
+  if [ -f "$DIR/$id.open" ]; then rm -f "$DIR/$id.open"; else touch "$DIR/$id.open"; fi
+  trap - EXIT; printf '\e[?1000l\e[?1006l'
+  rm -f "$DIR/$id.hb" "$DIR/$id.side"
+  HERDR_PANE_ID=$chat setsid bash "$(dirname "$SELF")/statusline.sh" "$agent" </dev/null >/dev/null 2>&1 &
+  exec sleep 30   # stop touching the heartbeat; statusline.sh closes this pane
+}
 trap cleanup EXIT; trap 'exit 0' HUP TERM INT; trap 'dirty=1' WINCH
+printf '\e[?1000h\e[?1006h'   # ask Herdr to forward mouse clicks (SGR format)
 tput civis; lsize=""; lmt=""; shown=""; force=1; dirty=1; n=0; me=$(stat -c %.9Y "$SELF")
 while :; do
   touch "$DIR/$id.hb"
@@ -129,5 +139,8 @@ while :; do
   fi
   # countdowns tick: redraw once a minute anyway
   (( n % 60 == 0 )) && dirty=1
-  sleep 1 & wait $!
+  # wait up to 1s for input; a left-button press arrives as ESC [ < 0 ; x ; y M
+  if IFS= read -rsn1 -t 1 c && [ "$c" = $'\e' ] && IFS= read -rs -d M -t 0.1 rest && [[ $rest == '[<0;'* ]]; then
+    toggle
+  fi
 done
